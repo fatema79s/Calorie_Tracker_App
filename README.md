@@ -1,40 +1,88 @@
-# Calorie Tracker Project
+# Calorie Tracker
 
-This is a demo react application with a small server to perform fetch requests to perform CRUD operations on in-memory data.
+A small full-stack app for logging meals and tracking daily calories. It is a
+two-package monorepo: a React client built with Vite, and an Express server that
+keeps its records in an in-memory SQLite database.
 
-## Setup
+The client lists the day's records, opens one record in a details page, and adds
+or edits a record in a form. The server seeds itself with generated data on
+start, so the app works straight after a clone.
 
-- install node
+---
 
-- install project dependencies
+## Features
+
+- **Daily log:** every calorie record with its date, meal, food and calories.
+- **Add and edit:** a form page to create a record or change an existing one.
+- **Details:** a page for a single record with its full information.
+- **Delete:** remove a record from the list.
+- **Generated data:** the server fills the database on start, so the screens are
+  never empty on a fresh clone.
+- **Routing with nested routes** for the track section (`/track`,
+  `/track/create`, `/track/:recordId`).
+- **Styled components** for per-component styles, with CSS modules for the shared
+  building blocks.
+
+---
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Client | React 18 with Vite |
+| Routing | React Router 6 (`createBrowserRouter`) |
+| Styling | styled-components and CSS modules |
+| Dates | date-fns |
+| Dialogs | react-modal |
+| State | a single `AppContext` provider with custom hooks |
+| Server | Express 4 |
+| Database | SQLite through `sqlite3`, in memory |
+| Monorepo | npm workspaces driven by Lerna and `concurrently` |
+
+---
+
+## Getting started
+
+```bash
+npm install
+npm run install-all   # installs both packages
+npm start             # runs the server and the client together
+```
+
+Separately:
+
+```bash
+npm run start:server  # Express API
+npm run start:client  # Vite dev server
+```
+
+The client talks to the server over HTTP; the server listens on its own port and
+creates the `calorie_records` table on start.
+
+---
+
+## Project structure
 
 ```
-npm install-all
+package.json           workspace root, Lerna scripts
+packages/
+  client/
+    src/
+      App.jsx          router and routes
+      AppContext.jsx   shared state for the records
+      pages/           LandingPage, TrackPage, DetailPage, EditPage, ErrorPage
+      components/      record list and record row
+      common/          buttons, inputs, side navigation, text blocks
+      utils/           hooks and helpers
+  server/
+    server.js          Express app, SQLite setup and the record endpoints
+    data-generator.js  generates the starting records
 ```
 
-- start client and server
+---
 
-```
-npm run start
-```
+## Notes
 
-- To close both client and server, hit Ctrl+c
-
-## Front-end
-
-React based project using vite setup.
-
-## Back-end
-
-Small server with in-memory SQLite database that starts with random data for the past 60 days (day in / day out).
-
-## API
-
-- List all: http://localhost:3000/records (GET)
-- List for specific date: http://localhost:3000/records?date=2000-2-28 (GET)
-- Get specific record: http://localhost:3000/records/:id (GET)
-- Create new record: http://localhost:3000/records (POST)
-- Update existing record: http://localhost:3000/records/:id (PUT)
-- Delete existing record: http://localhost:3000/records/:id (DELETE)
-
-More details can be found in _packages/server/README.md_
+- The database is in memory, so the data resets every time the server restarts
+  and is regenerated from `data-generator.js`.
+- The client and the server are separate packages; the root scripts start both.
